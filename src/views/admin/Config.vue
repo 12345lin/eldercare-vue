@@ -1,0 +1,1 @@
+<template><div style="padding:20px"><h2>系统配置</h2></div></template>

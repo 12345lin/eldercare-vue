@@ -1,0 +1,1 @@
+<template><div style="padding:20px"><h2>仪表盘</h2></div></template>

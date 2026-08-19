@@ -1,0 +1,1 @@
+<template><div style="padding:20px"><h2>活动管理</h2></div></template>
