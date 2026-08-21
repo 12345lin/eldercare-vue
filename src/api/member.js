@@ -73,7 +73,7 @@ export function submitAssessmentApi(data) {
 }
 // 我的评测历史
 export function listAssessmentResultsApi(params) {
-  return request.get('/assessments/results', { params })
+  return request.get('/assessments/my', { params })
 }
 
 /** ==================== AI 对话 ==================== */
@@ -93,9 +93,54 @@ export function deleteChatSessionApi(id) {
 export function getChatMessagesApi(sessionId) {
   return request.get(`/chats/${sessionId}/messages`)
 }
-// 发送消息（AI回复）
+// 发送消息（AI回复）—— silent：不弹全局加载遮罩，用聊天界面的打字动效代替
 export function sendChatMessageApi(sessionId, data) {
-  return request.post(`/chats/${sessionId}/send`, data)
+  return request.post(`/chats/${sessionId}/send`, data, { silent: true })
+}
+
+// 流式发送消息（SSE，打字机效果）—— 用原生 fetch 消费 text/event-stream
+export function sendChatMessageStreamApi(sessionId, message, { onChunk, onDone, onError }) {
+  const token = localStorage.getItem('accessToken') || ''
+  fetch(`/api/chats/${sessionId}/stream`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': token ? `Bearer ${token}` : ''
+    },
+    body: JSON.stringify({ message })
+  })
+    .then(resp => resp.body.getReader())
+    .then(reader => {
+      const decoder = new TextDecoder()
+      let buffer = ''
+      function pump() {
+        return reader.read().then(({ done, value }) => {
+          if (done) return
+          buffer += decoder.decode(value, { stream: true })
+          // 解析 SSE 事件（data: 行，以 \n\n 分隔）
+          let idx
+          while ((idx = buffer.indexOf('\n\n')) >= 0) {
+            const chunk = buffer.slice(0, idx)
+            buffer = buffer.slice(idx + 2)
+            const lines = chunk.split('\n')
+            for (const line of lines) {
+              if (line.startsWith('data:')) {
+                const data = line.slice(5).trim()
+                if (data && typeof onChunk === 'function') onChunk(data)
+              }
+            }
+          }
+          return pump()
+        })
+      }
+      return pump().then(() => {
+        if (typeof onDone === 'function') onDone()
+      })
+    })
+    .catch(err => {
+      console.error('SSE请求失败', err)
+      if (typeof onError === 'function') onError(err)
+    })
 }
 
 /** ==================== 体检预约 ==================== */
@@ -123,9 +168,9 @@ export function listMyAppointmentsApi(params) {
 export function cancelAppointmentApi(id) {
   return request.post(`/appointments/${id}/cancel`)
 }
-// 下载体检报告
-export function getAppointmentReportApi(id) {
-  return request.get(`/appointments/${id}/report`)
+// 下载体检报告（axios 原生，返回 blob）
+export function downloadReportApi(appointmentId) {
+  return request.get(`/report/download`, { params: { appointmentId }, responseType: 'blob', silent: true })
 }
 
 /** ==================== 社区活动 ==================== */
@@ -140,6 +185,10 @@ export function getActivityApi(id) {
 // 报名活动
 export function registerActivityApi(id) {
   return request.post(`/activities/${id}/register`)
+}
+// 取消报名
+export function cancelRegisterActivityApi(id) {
+  return request.delete(`/activities/${id}/register`)
 }
 // 我的活动列表
 export function listMyActivitiesApi(params) {
@@ -159,6 +208,10 @@ export function listMessagesApi(params) {
 export function getUnreadCountApi() {
   return request.get('/messages/unread-count')
 }
+// 消息详情
+export function getMessageApi(id) {
+  return request.get(`/messages/${id}`)
+}
 // 标记已读
 export function markReadApi(id) {
   return request.put(`/messages/${id}/read`)
@@ -166,6 +219,10 @@ export function markReadApi(id) {
 // 全部已读
 export function markAllReadApi() {
   return request.put('/messages/read-all')
+}
+// 删除消息
+export function deleteMessageApi(id) {
+  return request.delete(`/messages/${id}`)
 }
 
 /** ==================== 个人中心 ==================== */
@@ -176,6 +233,10 @@ export function getProfileApi() {
 // 修改个人信息
 export function updateProfileApi(data) {
   return request.put('/profile', data)
+}
+// 上传文件到阿里云 OSS（返回 URL）—— silent：不弹全局遮罩
+export function uploadFileApi(formData) {
+  return request.post('/admin/upload', formData, { silent: true, headers: { 'Content-Type': 'multipart/form-data' } })
 }
 // 修改密码
 export function changePasswordApi(data) {

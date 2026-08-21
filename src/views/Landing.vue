@@ -50,6 +50,10 @@
             <div class="stat"><b>30+</b><span>健康服务项目</span></div>
           </div>
         </div>
+        <!-- 粒子文字 -->
+        <div class="hero-particles">
+          <ParticleText text="木木" :fontSize="240" color="#d9ca98" :gap="8" />
+        </div>
       </div>
     </section>
 
@@ -64,8 +68,7 @@
         <div class="about-grid">
           <div class="about-visual">
             <div class="visual-main">
-              <div class="img-placeholder">
-                <span>园区实拍 · 待替换</span>
+              <div class="img-placeholder" style="background-image:url('/images/community_4.jpg');background-size:cover;background-position:center">
               </div>
             </div>
             <div class="visual-card">智慧养老 · 安稳贴心</div>
@@ -114,8 +117,7 @@
         </div>
         <div class="gallery-grid">
           <div class="g-item g-item-lg" v-for="(g, i) in gallery" :key="i" :class="{ 'g-item-lg': i === 0 }">
-            <div class="img-placeholder dark">
-              <span>{{ g.label }} · 待替换实拍</span>
+            <div class="img-placeholder dark" :style="{ backgroundImage: `url('${g.img}')`, backgroundSize: 'cover', backgroundPosition: 'center' }">
             </div>
           </div>
         </div>
@@ -161,6 +163,7 @@
 
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from 'vue'
+import ParticleText from '@/components/ParticleText.vue'
 
 const scrolled = ref(false)
 let timer = null
@@ -175,10 +178,10 @@ const services = [
 ]
 
 const gallery = [
-  { label: '园区全景' },
-  { label: '居室环境' },
-  { label: '花园庭院' },
-  { label: '活动中心' },
+  { label: '园区全景', img: '/images/community_1.jpg' },
+  { label: '居室环境', img: '/images/community_4.jpg' },
+  { label: '花园庭院', img: '/images/community_3.jpg' },
+  { label: '活动中心', img: '/images/community_2.jpg' },
 ]
 
 function onScroll() {
@@ -226,8 +229,9 @@ onBeforeUnmount(() => {
   background:
     radial-gradient(circle at 78% 30%, rgba(200,168,107,.28), transparent 42%),
     radial-gradient(circle at 20% 75%, rgba(200,168,107,.16), transparent 40%); }
-.hero-inner { width: 100%; max-width: 1200px; margin: 0 auto; padding: 140px 24px 80px; z-index: 2; }
+.hero-inner { width: 100%; max-width: 1200px; margin: 0 auto; padding: 140px 24px 80px; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
 .hero-text { max-width: 640px; }
+.hero-particles { position: relative; height: 420px; border-radius: 24px; overflow: hidden; }
 .hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; color: #b08d4f; font-weight: 600; letter-spacing: 3px; font-size: 13px; padding: 8px 18px; border: 1px solid rgba(200,168,107,.5); border-radius: 30px; background: rgba(255,255,255,.5); }
 .hero-title { font-size: 54px; font-weight: 800; line-height: 1.2; margin: 24px 0; color: #2d2a26; }
 .hero-sub { font-size: 18px; line-height: 1.8; color: #6b6458; max-width: 520px; }
@@ -252,8 +256,8 @@ onBeforeUnmount(() => {
 .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
 .about-visual { position: relative; }
 .visual-main { border-radius: 20px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.12); }
-.img-placeholder { height: 400px; background: linear-gradient(135deg,#e8dfcf,#d7c9b0); display: flex; align-items: center; justify-content: center; color: #8a7f6a; font-size: 16px; letter-spacing: 1px; }
-.img-placeholder.dark { background: linear-gradient(135deg,#b9b0a0,#8f8572); color: rgba(255,255,255,.85); }
+.img-placeholder { height: 400px; background-size: cover; background-position: center; }
+.img-placeholder.dark { background-image: url('/images/community_1.jpg'); }
 .visual-card { position: absolute; bottom: -24px; left: 24px; background: #fff; padding: 16px 22px; border-radius: 14px; box-shadow: 0 12px 30px rgba(0,0,0,.12); font-size: 15px; font-weight: 600; color: #2d2a26; }
 .about-content h3 { font-size: 26px; font-weight: 700; margin-bottom: 16px; }
 .about-content p { color: #6b6458; line-height: 1.9; margin-bottom: 24px; }

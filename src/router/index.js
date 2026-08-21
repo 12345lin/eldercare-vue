@@ -35,13 +35,15 @@ const router = createRouter({
       meta: { requiresAdmin: true },
       children: [
         { path: '', redirect: '/admin/dashboard' },
-        { path: 'dashboard', component: () => import('../views/admin/Dashboard.vue') },
-        { path: 'users', component: () => import('../views/admin/Users.vue') },
-        { path: 'messages', component: () => import('../views/admin/Message.vue') },
-        { path: 'configs', component: () => import('../views/admin/Config.vue') },
-        { path: 'activities', component: () => import('../views/admin/Activity.vue') },
-        { path: 'assessments', component: () => import('../views/admin/Assessment.vue') },
-        { path: 'appointments', component: () => import('../views/admin/Appointment.vue') },
+        { path: 'dashboard', component: () => import('../views/admin/Dashboard.vue'), meta: { title: '数据看板' } },
+        { path: 'users', component: () => import('../views/admin/Users.vue'), meta: { title: '用户管理' } },
+        { path: 'health-records', component: () => import('../views/admin/HealthRecord.vue'), meta: { title: '健康档案' } },
+        { path: 'messages', component: () => import('../views/admin/Message.vue'), meta: { title: '消息管理' } },
+        { path: 'configs', component: () => import('../views/admin/Config.vue'), meta: { title: '系统配置' } },
+        { path: 'activities', component: () => import('../views/admin/Activity.vue'), meta: { title: '活动管理' } },
+        { path: 'assessments', component: () => import('../views/admin/Assessment.vue'), meta: { title: '评测管理' } },
+        { path: 'assessments/questions/:id', component: () => import('../views/admin/QuestionManager.vue'), meta: { title: '题目管理' } },
+        { path: 'appointments', component: () => import('../views/admin/Appointment.vue'), meta: { title: '预约管理' } },
       ]
     }
   ]
@@ -52,8 +54,14 @@ router.beforeEach((to, from, next) => {
   const userStore = useUserStore()
   if (to.meta.requiresAuth && !userStore.accessToken) {
     next('/login')
-  } else if (to.meta.requiresAdmin && userStore.userInfo?.role !== 'ADMIN') {
-    next('/login')
+  } else if (to.meta.requiresAdmin) {
+    if (!userStore.accessToken) {
+      next('/admin/login')
+    } else if (userStore.userInfo?.role !== 'ADMIN') {
+      next('/login')
+    } else {
+      next()
+    }
   } else {
     next()
   }

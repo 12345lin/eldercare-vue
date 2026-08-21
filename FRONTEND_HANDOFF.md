@@ -1,160 +1,398 @@
-# ◆ 颐锦康养 · 前端交接文档
+# 颐锦康养系统 - 前端开发交接文档
 
+> 更新时间：2026-08-19
 > 项目路径：`E:\DevProject\Java_Project\Web-Project\eldercare-vue`
-> 后端对应：`E:\DevProject\Java_Project\Web-Project\eldercare`（Spring Boot，端口 8080）
-> 更新日期：2026-08-19
-> 开发者：小码 + 宝宝（宝宝主导，小码指导/提供实现）
-
-> 说明：本会话可能被压缩，接手时**先读本文件**即可完整接上进度。
 
 ---
 
-## 一、项目定位
+## 📁 项目结构
 
-一套 Vue3 前端，同时承载「会员端（手机+PC响应式）」和「管理端（PC）」两块 UI。
-- **会员端**：Vant 4（移动端组件），已实现 **响应式**（手机全屏 / PC 居中卡片）
-- **管理端**：Element Plus（PC 组件），**尚未开发**（当前是占位页）
-
-**技术栈**：Vue3 + Vite + Vue Router + Pinia + Axios + Vant + ECharts（已装好，无 TS）
+```
+eldercare-vue/
+├── src/
+│   ├── views/
+│   │   ├── member/           # 会员端页面（9个）
+│   │   │   ├── Index.vue     # 首页
+│   │   │   ├── Chat.vue      # AI聊天
+│   │   │   ├── Appointment.vue  # 预约
+│   │   │   ├── Activities.vue    # 活动
+│   │   │   ├── HealthRecord.vue  # 健康记录
+│   │   │   ├── Points.vue    # 积分
+│   │   │   ├── Assessment.vue    # 评测
+│   │   │   ├── Message.vue   # 消息
+│   │   │   ├── Profile.vue   # 个人中心
+│   │   │   ├── Login.vue     # 登录
+│   │   │   ├── Register.vue  # 注册
+│   │   │   └── ResetPassword.vue  # 重置密码
+│   │   ├── admin/            # 管理端页面（7个）
+│   │   │   ├── AdminLayout.vue   # 布局
+│   │   │   ├── AdminLogin.vue    # 管理端登录
+│   │   │   ├── Dashboard.vue     # 首页统计
+│   │   │   ├── Users.vue         # 用户管理
+│   │   │   ├── Message.vue       # 消息管理
+│   │   │   ├── Config.vue        # 系统配置
+│   │   │   ├── Activity.vue      # 活动管理
+│   │   │   ├── Assessment.vue    # 评测管理
+│   │   │   └── Appointment.vue   # 预约管理
+│   │   └── Landing.vue       # 欢迎页
+│   ├── components/
+│   │   └── ParticleText.vue  # 粒子文字组件
+│   ├── api/
+│   │   ├── member.js         # 会员端 API
+│   │   └── admin.js          # 管理端 API
+│   ├── utils/
+│   │   └── request.js        # 请求拦截器
+│   ├── stores/
+│   │   └── user.js           # 用户状态管理
+│   └── router/
+│       └── index.js          # 路由配置
+├── public/
+│   └── images/               # 静态图片资源
+│       ├── community_1.jpg ~ community_4.jpg
+│       └── ...
+└── package.json
+```
 
 ---
 
-## 二、启动命令
+## 🎨 设计规范
 
+### 配色方案
+```css
+--primary-color: #b08d4f    /* 主色：暖金 */
+--secondary-color: #c8a86b  /* 辅色：亮金 */
+--bg-color: #f7f4ee         /* 背景：米白 */
+--text-color: #2d2a26       /* 文字：深棕 */
+```
+
+### 按钮样式
+- 主要操作按钮：金色渐变
+- 次要操作按钮：浅色描边
+- 危险操作：红色
+
+---
+
+## 🔧 技术栈
+
+| 类别 | 技术 |
+|------|------|
+| 框架 | Vue 3 |
+| 构建 | Vite |
+| 路由 | Vue Router |
+| 状态 | Pinia |
+| UI（会员端） | Vant |
+| UI（管理端） | Element Plus |
+| 图标 | Element Plus Icons |
+| 图表 | ECharts |
+| 裁剪 | vue-cropper |
+| HTTP | Axios |
+| 移动端适配 | 原生 rem/vw |
+
+---
+
+## 📋 各页面说明
+
+### 会员端
+
+#### 1. Landing.vue（欢迎页）
+- 功能：品牌展示、园区介绍
+- 特色：粒子文字效果 "木木"
+- 路径：`/`
+
+#### 2. Login.vue（登录）
+- 功能：账号密码登录
+- 标签："账号：" / "密码："
+- 底部：返回首页按钮
+- 路径：`/login`
+
+#### 3. Register.vue（注册）
+- 功能：新用户注册
+- 标签："姓名：" / "账号：" / "密码：" / "验证码："
+- 路径：`/register`
+
+#### 4. HomeLayout.vue（首页布局）
+- 功能：底部导航栏
+- 包含：首页、预约、活动、消息、我的
+- 路径：包装组件
+
+#### 5. Index.vue（首页）
+- 功能：健康数据概览、快捷入口
+- 数据：积分、健康记录数、活动数
+- 路径：`/home`
+
+#### 6. Chat.vue（AI聊天）
+- 功能：与 AI 助手对话
+- 特点：Markdown 渲染、发送锁定防抖
+- 路径：`/home/chat`
+
+#### 7. Appointment.vue（预约）
+- 功能：选择套餐、时段、提交预约
+- 状态：可用/已满/已关闭
+- 路径：`/home/appointment`
+
+#### 8. Activities.vue（活动）
+- 功能：活动列表、报名、签到
+- 操作：查看详情、报名/取消
+- 路径：`/home/activities`
+
+#### 9. HealthRecord.vue（健康记录）
+- 功能：健康数据查看、趋势图
+- 分页：按钮式"展示更多"
+- 路径：`/home/health-record`
+
+#### 10. Points.vue（积分）
+- 功能：积分明细、消耗记录
+- 路径：`/home/points`
+
+#### 11. Assessment.vue（评测）
+- 功能：问卷测试、结果查看
+- 路径：`/home/assessment`
+
+#### 12. Message.vue（消息）
+- 功能：消息列表、未读红点、查看详情
+- 状态：已读/未读
+- 路径：`/home/message`
+
+#### 13. Profile.vue（个人中心）
+- 功能：头像上传（裁剪）、资料编辑、密码修改
+- 密码：原密码模式 + 验证码模式
+- 路径：`/home/profile`
+
+### 管理端
+
+#### 1. AdminLayout.vue（管理端布局）
+- 功能：侧边栏导航、顶部栏
+- 菜单：7个模块
+- 路径：`/admin/*`
+
+#### 2. AdminLogin.vue（管理端登录）
+- 功能：管理员登录
+- 特色：暖金风格、用户入口按钮
+- 路径：`/admin/login`
+
+#### 3. Dashboard.vue（首页统计）
+- 功能：数据概览、ECharts 图表
+- 数据：用户数、预约数、活动数等
+- 路径：`/admin`
+
+#### 4. Users.vue（用户管理）
+- 功能：用户列表、搜索、新增/编辑/删除
+- 编辑弹窗：头像、手机号、姓名、性别、会员等级、积分、角色、状态
+- 头像：点击头像区选本地图片直接上传（OSS），不再手动填 URL
+- 列宽：每列已调整，操作列自动撑满
+- 路径：`/admin/users`
+
+#### 5. Message.vue（消息管理）
+- 功能：消息列表、发送消息、删除
+- 筛选：按用户ID筛选
+- 路径：`/admin/messages`
+
+#### 6. Config.vue（系统配置）
+- 功能：配置键值对管理
+- 路径：`/admin/config`
+
+#### 7. Activity.vue（活动管理）
+- 功能：活动 CRUD、状态流转、报名名单
+- 状态：草稿/进行中/已结束
+- 路径：`/admin/activities`
+
+#### 8. Assessment.vue（评测管理）
+- 功能：问卷 CRUD、发布/删除、评测结果
+- 路径：`/admin/assessments`
+
+#### 9. Appointment.vue（预约管理）
+- 功能：预约列表、套餐管理、时段管理
+- 标签页：3个（预约/套餐/时段）
+- 路径：`/admin/appointments`
+
+---
+
+## 🔄 公共组件
+
+### ParticleText.vue
+- 功能：粒子文字效果
+- 参数：fontSize, text, color
+- 使用：Landing.vue 欢迎页
+
+---
+
+## 📡 API 接口
+
+### 会员端 API（member.js）
+```
+POST   /api/auth/login           登录
+POST   /api/auth/register        注册
+POST   /api/auth/send-code       发送验证码
+POST   /api/auth/reset-password  重置密码
+GET    /api/member/profile       获取个人资料
+PUT    /api/member/profile       更新资料
+PUT    /api/member/password      修改密码
+GET    /api/member/stats         统计信息
+POST   /api/member/chat          发送聊天消息
+POST   /api/member/upload        上传图片
+...
+```
+
+### 管理端 API（admin.js）
+```
+GET    /api/admin/dashboard      首页统计
+GET    /api/admin/users          用户列表
+POST   /api/admin/users          新增用户
+PUT    /api/admin/users/:id      更新用户
+DELETE /api/admin/users/:id      删除用户
+POST   /api/admin/users/batch    批量删除
+PUT    /api/admin/users/:id/status  启用/禁用
+
+GET    /api/admin/messages       消息列表
+POST   /api/admin/messages       发送消息
+DELETE /api/admin/messages/:id   删除消息
+
+GET    /api/admin/configs        配置列表
+POST   /api/admin/configs        新增配置
+PUT    /api/admin/configs/:id    更新配置
+DELETE /api/admin/configs/:id    删除配置
+
+GET    /api/admin/activities     活动列表
+POST   /api/admin/activities     新增活动
+PUT    /api/admin/activities/:id 更新活动
+DELETE /api/admin/activities/:id 删除活动
+PUT    /api/admin/activities/:id/status 更新状态
+
+GET    /api/admin/assessments    问卷列表
+POST   /api/admin/assessments    新增问卷
+PUT    /api/admin/assessments/:id 更新问卷
+DELETE /api/admin/assessments/:id 删除问卷
+PUT    /api/admin/assessments/:id/publish 发布问卷
+
+GET    /api/admin/appointments   预约列表
+PUT    /api/admin/appointments/:id/status 更新状态
+
+GET    /api/admin/packages       套餐列表
+POST   /api/admin/packages       新增套餐
+PUT    /api/admin/packages/:id   更新套餐
+DELETE /api/admin/packages/:id   删除套餐
+
+GET    /api/admin/slots          时段列表
+POST   /api/admin/slots          新增时段
+DELETE /api/admin/slots/:id      删除时段
+```
+
+---
+
+## 🐛 已知问题和解决方案
+
+### 1. 路由守卫警告
+- 问题：`next()` 回调已废弃
+- 解决：改为直接 `return` 值
+- 状态：已修复
+
+### 2. 表头对齐
+- 问题：操作列内容未居中
+- 解决：所有 `el-table-column` 添加 `align="center"`
+- 状态：已全部修复
+
+### 3. 列表排序
+- 问题：列表未按 ID 排序
+- 解决：Mapper XML 中 `ORDER BY id ASC`
+- 状态：已全部修复
+
+### 4. 页面空白
+- 问题：点击管理端页面后列表空白
+- 解决：添加 `onMounted(() => { load() })`
+- 状态：已全部修复
+
+### 5. 分页靠右
+- 问题：分页条默认靠右
+- 解决：`.pager { justify-content: flex-start }`
+- 状态：已全部修复
+
+---
+
+## 🚀 启动方式
+
+### 开发环境
 ```bash
-cd /e/DevProject/Java_Project/Web-Project/eldercare-vue
-npm run dev          # 启动开发服务器 → http://localhost:5173
-npm run build        # 构建验证
+# 1. 启动后端（IDEA 或命令行）
+cd E:\DevProject\Java_Project\Web-Project\eldercare
+.\mvnw spring-boot:run
+
+# 2. 启动前端
+cd E:\DevProject\Java_Project\Web-Project\eldercare-vue
+npm run dev
 ```
-- 前端端口 **5173**（vite.config.js 已配置 proxy 到后端 8080，`/api` 前缀自动转发）
-- 后端需在 IDEA 启动 8080（宝宝操作），前端才能调接口
-- **测试账号**：手机号 `13812345679`，密码 `NewPass@123456`（角色 ADMIN）
 
----
-
-## 三、目录结构
-
-```
-eldercare-vue/src/
-├── main.js               # 入口，注册 Vant/Pinia/Router + 全局暖金主题
-├── App.vue               # 根组件（仅 <router-view/>）
-├── router/index.js       # 路由 + 守卫（需登录/admin判断）
-├── stores/
-│   ├── index.js          # Pinia 实例
-│   └── user.js           # 用户态：token/userInfo 存取（localStorage）
-├── utils/
-│   └── request.js        # axios 封装：自动带token、拦截401/403、加载提示
-├── api/
-│   └── member.js         # 会员端全部接口封装（函数式）
-├── views/
-│   ├── Landing.vue       # ★官网落地页（养老院首页，全站门面）
-│   ├── member/           # 会员端页面
-│   │   ├── Login.vue         # 登录（暖金卡片风格）
-│   │   ├── Register.vue      # 注册（含验证码）
-│   │   ├── ResetPassword.vue # 找回密码
-│   │   ├── HomeLayout.vue    # ★响应式容器（手机全屏/PC居中卡片）
-│   │   ├── Index.vue         # 登录后首页（宫格+底部Tab）
-│   │   ├── HealthRecord.vue  # 健康记录（含ECharts趋势图）
-│   │   ├── Points.vue        # 积分
-│   │   ├── Assessment.vue    # 健康评测
-│   │   ├── Chat.vue          # AI对话
-│   │   ├── Appointment.vue   # 体检预约
-│   │   ├── Activities.vue    # 社区活动
-│   │   ├── Message.vue       # 站内消息
-│   │   └── Profile.vue       # 个人中心
-│   └── admin/            # 管理端（★全部占位，待开发）
-│       ├── AdminLogin.vue / AdminLayout.vue
-│       ├── Dashboard.vue / Users.vue / Message.vue / Config.vue
-│       ├── Activity.vue / Assessment.vue / Appointment.vue
+### 生产构建
+```bash
+npm run build
+# 输出目录：dist/
 ```
 
 ---
 
-## 四、会员端路由
+## 📝 开发规范
 
-| 路径 | 组件 | 说明 |
-|------|------|------|
-| `/` | Landing.vue | 官网落地页（品牌/服务/园区/页脚）|
-| `/login` `/register` `/reset` | Login/Register/Reset | 认证 |
-| `/home` (子路由) | HomeLayout 布局 | 需登录 |
-| `/home/index` | Index.vue | 首页宫格 |
-| `/home/health` | HealthRecord | 健康记录 |
-| `/home/points` | Points | 积分 |
-| `/home/assess` | Assessment | 评测 |
-| `/home/chat` | Chat | AI对话 |
-| `/home/appoint` | Appointment | 预约 |
-| `/home/activities` | Activities | 活动 |
-| `/home/messages` | Message | 消息 |
-| `/home/profile` | Profile | 个人中心 |
-| `/admin/*` | admin 占位页 | 待开发 |
+### 1. 新建模块步骤
+1. Mapper + XML
+2. DTO / VO
+3. Service 层（接口+Impl）
+4. Controller 层
 
----
+### 2. Review 规范
+- 只指出问题 + 给正确示例
+- 不直接改文件
+- 用户说"设计"时只给表格不给代码
 
-## 五、设计规范（全站统一暖金高端风）
+### 3. 分页规范
+- 后端：PageHelper + PageInfo
+- 前端：`pageNum` + `pageSize` 参数
+- Mapper 不接收分页参数
 
-- **主色**：暖金 `#b08d4f` / `#c8a86b`，深棕 `#2d2a26`/`#4a443c`，米白底 `#f7f4ee`
-- **风格关键词**：温馨、养老、高端、**去AI味**（拒绝蓝紫渐变）
-- 落地页/登录/注册/首页均用同一套配色 + 圆角卡片 + 柔和阴影
-- `main.js` 里给 Vant 全局设置主题变量（导航栏深棕、主色暖金）
+### 4. 异常规范
+- Service 层抛 `BusinessException`
+- Controller 层统一处理
+- 错误码：400/403/404/500
 
 ---
 
-## 六、会员端接口一览（api/member.js 已封装）
+## 🔑 关键配置
 
-| 模块 | 关键接口 |
-|------|---------|
-| 认证 | login/register/refresh/logout/send-code/reset-password |
-| 健康记录 | add/list/detail/delete/trend |
-| 积分 | getPoints/pointsRecords |
-| 评测 | listAssessments/getAssessment/submit/results |
-| AI对话 | createSession/listSessions/delete/getMessages/send |
-| 预约 | packages/slots(时段)/book/my/cancel |
-| 活动 | list/detail/register/my/check-in |
-| 消息 | list/unread-count/read/read-all |
-| 个人中心 | getProfile/update/changePassword/stats |
+### application.yaml
+```yaml
+spring:
+  ai:
+    openai:
+      api-key: sk-qJ1cVyTkwWwQzmGNyT805oYeaUwZXDHbqzyLuXSYi2Uw5u7o
+      base-url: https://api.agnes.ai/v1
 
----
+aliyun:
+  oss:
+    endpoint: oss-cn-beijing.aliyuncs.com
+    bucket-name: wmmya
+```
 
-## 七、当前进度
-
-### ✅ 已完成
-1. 全站暖金高端 UI（落地页/登录/注册/重置/首页统一）
-2. 会员端响应式布局（手机全屏 / PC 居中卡片）
-3. 底部导航吸底修复
-4. 会员端 9 个页面代码（登录/注册/首页/健康/积分/评测/AI/预约/活动/消息/个人中心）—— 均已写好并接入 api/member.js
-5. 编译通过（`npm run build` 成功），dev 服务器正常
-
-### ⏭️ 待做
-1. **图片素材替换**：落地页 + 首页有「待替换实拍」占位色块，等宝宝提供养老院实拍（Hero/园区全景/居室/花园/活动中心）
-2. **管理端开发**（Element Plus）：Dashboard/用户/消息/配置/活动/评测/预约 —— 后端接口已全部就绪（/api/admin/**）
-3. **会员端打磨**：表单校验细节、空态、loading、真实数据联调
-4. **AI对话流式**（可选）：当前 Chat 是普通 POST 返回，未做 SSE 打字机效果
-
-### 🐛 已知注意点
-- 认证：`/api/auth/*` 无需登录；其它 `/api/**` 需带 token
-- 权限：`/api/admin/**` 后端已强制 ADMIN，MEMBER 访问返回 403
-- token 自动刷新：request.js 只做了登出跳转，**未实现 refreshToken 自动续期**（后端已支持 /auth/refresh）
+### router/index.js
+```js
+// 路由守卫示例
+router.beforeEach((to, from, next) => {
+  const userStore = useUserStore()
+  if (to.meta.requiresAuth && !userStore.accessToken) {
+    return '/login'
+  }
+  if (to.meta.requiresAdmin && !userStore.isAdmin) {
+    return '/login'
+  }
+  next()
+})
+```
 
 ---
 
-## 八、后端接口（供管理端开发参考）
+## 📞 联系方式
 
-后端 Controller（`eldercare/src/main/java/.../admin/controller/`）：
-- DashboardController → GET /api/admin/dashboard
-- UserAdminController → /api/admin/users (CRUD+status+batch)
-- MessageAdminController → /api/admin/messages (list/send/delete)
-- ConfigAdminController → /api/admin/configs (CRUD)
-- ActivityAdminController → /api/admin/activities (CRUD+status+registrations)
-- AssessmentAdminController → /api/admin/assessments (CRUD+publish+results)
-- AppointmentAdminController → /api/admin/appointments (list+status+packages+slots)
-
-返回统一格式：`{ code, message, data }`，分页 data 为 `{ total, list, pageNum, pageSize, pages }`。
+- 项目负责人：宝宝
+- 开发时间：2026-08
+- 最后更新：2026-08-19
 
 ---
 
-## 九、下一步建议（接手顺序）
-
-1. 先替换图片素材（问宝宝要图）
-2. 开发管理端 7 个页面（Element Plus，接口已全就绪）
-3. 会员端真实数据联调 + 打磨细节
-4. （可选）补充 token 自动刷新
+**祝开发顺利！** 🐴💪

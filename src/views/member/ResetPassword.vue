@@ -16,21 +16,21 @@
 
       <div class="form">
         <div class="field">
-          <span class="field-icon">📱</span>
-          <input v-model="phone" type="tel" placeholder="手机号" maxlength="11" />
+          <span class="field-label">账号：</span>
+          <input v-model="phone" type="tel" maxlength="11" autocomplete="off" />
         </div>
-        <div class="field">
-          <span class="field-icon">💬</span>
-          <input v-model="code" type="text" placeholder="验证码" maxlength="6" />
+        <div class="field code-field">
+          <span class="field-label">验证码：</span>
+          <input v-model="code" type="text" maxlength="6" autocomplete="off" />
           <button class="code-btn" :disabled="countdown > 0" @click="handleSendCode">{{ countdown > 0 ? `${countdown}s` : '获取验证码' }}</button>
         </div>
         <div class="field">
-          <span class="field-icon">🔒</span>
-          <input v-model="password" type="password" placeholder="新密码" />
+          <span class="field-label">密码：</span>
+          <input v-model="password" type="password" autocomplete="new-password" />
         </div>
         <div class="field">
-          <span class="field-icon">✓</span>
-          <input v-model="confirmPassword" type="password" placeholder="确认新密码" />
+          <span class="field-label">确认：</span>
+          <input v-model="confirmPassword" type="password" autocomplete="new-password" />
         </div>
         <button class="btn-main" @click="handleSubmit">重置密码</button>
       </div>
@@ -99,8 +99,9 @@ async function handleSubmit() {
   padding: 13px 16px; margin-bottom: 14px; border: 1.5px solid transparent; transition: all .2s;
 }
 .field:focus-within { border-color: #c8a86b; background: #fff; }
-.field-icon { font-size: 17px; }
+.field-label { font-size: 15px; color: #2d2a26; font-weight: 500; white-space: nowrap; margin-right: 8px; }
 .field input { flex: 1; border: none; outline: none; background: transparent; font-size: 15px; color: #2d2a26; }
+.code-field { position: relative; }
 .code-btn { flex-shrink: 0; border: none; background: #efe6d4; color: #b08d4f; padding: 8px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; }
 .code-btn:disabled { color: #c9c0ae; }
 .btn-main {

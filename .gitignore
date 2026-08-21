@@ -37,3 +37,9 @@ __screenshots__/
 
 # Vite
 *.timestamp-*-*.mjs
+
+### 本地草稿/备份 ###
+design-preview*.html
+src/views/admin/backup/
+src/views/admin/_base-styles.css
+src/views/admin/_table-base.css

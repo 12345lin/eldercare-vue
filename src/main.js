@@ -4,11 +4,25 @@ import router from './router/index.js'
 import pinia from './stores/index.js'
 import Vant from 'vant'
 import 'vant/lib/index.css'
+import ElementPlus from 'element-plus'
+import 'element-plus/dist/index.css'
+import zhCn from 'element-plus/es/locale/lang/zh-cn'
+import * as ElementPlusIconsVue from '@element-plus/icons-vue'
+import { VueCropper } from 'vue-cropper'
 
 const app = createApp(App)
 app.use(router)
 app.use(pinia)
 app.use(Vant)
+app.use(ElementPlus, { locale: zhCn })
+
+// 全局注册 Element Plus 图标
+for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
+  app.component(key, component)
+}
+
+// 全局注册 vue-cropper
+app.component('vue-cropper', VueCropper)
 
 // 统一 Vant 主题色（暖金高端风）
 const vantTheme = {

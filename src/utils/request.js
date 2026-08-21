@@ -15,7 +15,10 @@ request.interceptors.request.use(config => {
     config.headers.Authorization = `Bearer ${userStore.accessToken}`
   }
   // 管理端接口自动加 admin 前缀提示
-  showLoadingToast({ forbidClick: true, duration: 0 })
+  // silent: true 的请求（如 AI 对话）不弹全局加载遮罩，避免挡界面
+  if (!config.silent) {
+    showLoadingToast({ forbidClick: true, duration: 0 })
+  }
   return config
 })
 
@@ -23,6 +26,10 @@ request.interceptors.request.use(config => {
 request.interceptors.response.use(
   res => {
     closeToast()
+    // blob 响应（如文件下载）直接返回，不做解包
+    if (res.config?.responseType === 'blob') {
+      return res.data
+    }
     const { code, message, data } = res.data
     if (code === 200) return data          // 成功：直接返回 data
     if (code === 401) {                   // 未登录 / token 过期
