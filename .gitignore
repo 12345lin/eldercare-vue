@@ -43,3 +43,8 @@ design-preview*.html
 src/views/admin/backup/
 src/views/admin/_base-styles.css
 src/views/admin/_table-base.css
+
+### Docker 环境变量 ###
+.env
+.env.*
+!.env.example

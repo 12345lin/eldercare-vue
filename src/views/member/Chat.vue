@@ -97,8 +97,13 @@ async function sendMessage(text) {
     }, 100000)
     await streamApi
     clearTimeout(timer)
+    // 等 10 秒确认真的没有回复再显示失败
     if (!full) {
-      messages.value[idx].message = 'AI 暂时没有回应，请换个问题试试'
+      await new Promise(r => setTimeout(r, 10000))
+      if (!messages.value[idx]?.message?.length) {
+        messages.value.splice(idx, 1)
+        showToast('AI 暂时无法回复，请换个问题试试')
+      }
     }
   } catch (e) {
     console.error(e)
